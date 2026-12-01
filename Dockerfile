@@ -1,5 +1,5 @@
 # Build Prometheus + promtool from the prometheus/ git submodule (no upstream release tarball).
-# Hermetic Konflux: Hermeto prefetches Go modules to /cachi2.
+# Hermetic Konflux: Hermeto prefetches Go modules to /prefetch.
 FROM registry.access.redhat.com/ubi9/go-toolset:9.9-1796061122 AS build
 USER 0
 WORKDIR /opt/app-root/src/prometheus
@@ -14,7 +14,7 @@ RUN sed -i '/discovery\/moby/d' plugins.yml \
   && sed -i '/Register moby plugin\./,+1d' plugins/plugins.go
 
 RUN mkdir -p /opt/prometheus \
-  && if [ -f /cachi2/cachi2.env ]; then . /cachi2/cachi2.env; fi \
+  && if [ -f /prefetch/prefetch.env ]; then . /prefetch/prefetch.env; fi \
   && CGO_ENABLED=0 go build -o /opt/prometheus/prometheus ./cmd/prometheus \
   && CGO_ENABLED=0 go build -o /opt/prometheus/promtool ./cmd/promtool \
   && objcopy --remove-section=.go.buildinfo /opt/prometheus/prometheus \
@@ -39,8 +39,8 @@ LABEL com.redhat.license_terms="https://www.redhat.com/en/about/red-hat-end-user
 
 # Hermetic: source Hermeto env so pip uses the prefetched offline index.
 # Local: install from PyPI using the same pinned requirements.
-RUN if [ -f /cachi2/cachi2.env ]; then \
-      . /cachi2/cachi2.env && pip3 install --no-cache-dir -r /tmp/requirements.txt; \
+RUN if [ -f /prefetch/prefetch.env ]; then \
+      . /prefetch/prefetch.env && pip3 install --no-cache-dir -r /tmp/requirements.txt; \
     else \
       pip3 install --no-cache-dir -r /tmp/requirements.txt; \
     fi \
