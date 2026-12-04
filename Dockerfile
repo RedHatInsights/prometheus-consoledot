@@ -1,6 +1,6 @@
 # Build Prometheus + promtool from the prometheus/ git submodule (no upstream release tarball).
 # Hermetic Konflux: Hermeto prefetches Go modules to /prefetch.
-FROM registry.access.redhat.com/ubi9/go-toolset:9.9-1796230037 AS build
+FROM registry.access.redhat.com/ubi9/go-toolset:9.9-1796287627 AS build
 USER 0
 WORKDIR /opt/app-root/src/prometheus
 COPY prometheus/ .
